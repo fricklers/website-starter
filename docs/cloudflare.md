@@ -1,5 +1,7 @@
 # Cloudflare
 
+Your site is hosted on your own Cloudflare account, for $0 a month. You create the free account and sign in, and your agent does the rest with you.
+
 Cloudflare calls the thing that serves the site a Worker. Its name is in `cloudflare.config.ts`.
 
 To find a `cf` command, run `bunx cf cli search "what you want to do"`. Keep names, domains and IDs out of the search.
