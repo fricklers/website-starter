@@ -138,12 +138,12 @@ Once the domain works, set `workersDev: false` in `cloudflare.config.ts` and pub
 
 Needed, or a check or a promise of this starter breaks:
 
-| Setting                   | Set to    | Why                                                                       |
-| ------------------------- | --------- | ------------------------------------------------------------------------- |
-| Always Use HTTPS          | On        | Nobody lands on an insecure page                                          |
-| Web Analytics             | Not added | It adds a script, which the security policy blocks                        |
-| Email Address Obfuscation | Off       | It adds a script to pages with an email address, and the policy blocks it |
-| Managed `robots.txt`      | Off       | The site has its own. See [search](search.md#decide-what-ai-may-do)       |
+| Setting                   | Set to | Why                                                                             |
+| ------------------------- | ------ | ------------------------------------------------------------------------------- |
+| Always Use HTTPS          | On     | Nobody lands on an insecure page                                                |
+| Web Analytics             | Off    | It adds a script, which the security policy blocks. See [below](#web-analytics) |
+| Email Address Obfuscation | Off    | It adds a script to pages with an email address, and the policy blocks it       |
+| Managed `robots.txt`      | Off    | The site has its own. See [search](search.md#decide-what-ai-may-do)             |
 
 Optional, your choice:
 
@@ -156,6 +156,17 @@ Optional, your choice:
 
 For encryption and DNSSEC, see [security](security.md#do-this-once-person). DDoS protection and the managed firewall rules stay on by themselves.
 
+### Web Analytics
+
+Cloudflare can add its visitor statistics to every page of a domain, subdomains included, without a change in your code. The privacy page of this starter says there are none.
+
+- **Agent:** after connecting a domain, run `curl -s -H "Accept: text/html" https://mysite.com | grep cloudflareinsights` with the real address. No result means it is off. The check after publishing looks for it too.
+- **Person:** if it is on, open **Web Analytics** in the menu of your Cloudflare account, not in the Worker. Choose **Manage site** next to the domain, then **Disable**. This stops it for every site on that domain. To keep it for the others, use **Rules** there.
+
+**Observability** in the Worker is something else: the Worker's own logs. It adds nothing to your pages.
+
+If you want visitor statistics, follow [privacy](privacy.md#add-cloudflare-web-analytics), so that the privacy page and the security policy match.
+
 ## When something fails
 
 | What you see                                   | What to do                                                                                           |
@@ -165,5 +176,6 @@ For encryption and DNSSEC, see [security](security.md#do-this-once-person). DDoS
 | Authentication error while publishing          | The token is missing, expired or made for another Worker. Make a new one                             |
 | "Check that the live site is this build" fails | The domain is not connected yet, or a Cloudflare setting changes the pages (settings for the domain) |
 | "Required secrets" are missing                 | You added the contact form. The person runs `bun run secrets`                                        |
+| "Cloudflare Web Analytics added to it"         | Turn it off, see [Web Analytics](#web-analytics)                                                     |
 | Only "Tell search engines" fails               | The site is live. Run the job again later                                                            |
 | The new version is broken                      | Revert the pull request and merge that                                                               |

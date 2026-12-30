@@ -1,13 +1,21 @@
 import { pages, pageUrl } from "../src/site";
 
 const ATTEMPTS = 12;
+const ANALYTICS = "static.cloudflareinsights.com";
 
 async function problem(path: string): Promise<string | undefined> {
   const built = await Bun.file(`dist/${path === "/" ? "index" : path.slice(1)}.html`).text();
   try {
-    const response = await fetch(pageUrl(path), { signal: AbortSignal.timeout(10_000) });
+    const response = await fetch(pageUrl(path), {
+      headers: { Accept: "text/html" },
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!response.ok) return `answered ${response.status}`;
-    return (await response.text()) === built ? undefined : "does not match this build";
+    const live = await response.text();
+    if (live === built) return undefined;
+    if (live.includes(ANALYTICS) && !built.includes(ANALYTICS))
+      return "has Cloudflare Web Analytics added to it. Turn it off, see docs/cloudflare.md#web-analytics";
+    return "does not match this build";
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
