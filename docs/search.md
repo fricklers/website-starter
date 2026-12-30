@@ -78,6 +78,6 @@ The home page describes an `Organization` and a `WebSite`. Add the type that fit
 | A shop or practice  | `LocalBusiness`, with address and hours |
 | An app or extension | `SoftwareApplication`                   |
 | A person            | `Person` in place of `Organization`     |
-| Articles            | `Article` on each one, with its date    |
+| Articles            | Nothing. The [blog](blog.md) has it     |
 
 Pass it to `Base` as `data`. Check it with the [Rich Results Test](https://search.google.com/test/rich-results). Never add ratings or reviews that do not exist.

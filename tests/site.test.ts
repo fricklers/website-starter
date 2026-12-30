@@ -1,22 +1,27 @@
 import { expect, test } from "bun:test";
 import { hasAddress } from "../src/lib/address";
+import { publishedPaths } from "../scripts/published";
 import { allowedElsewhere, pages, pageUrl, site } from "../src/site";
 import { attributes, files, htmlFiles, read } from "./built";
 
-const paths = Object.keys(pages);
+const paths = await publishedPaths();
 
 function fileOf(path: string): string {
   return path === "/" ? "index.html" : `${path.slice(1)}.html`;
 }
 
-test("src/site.ts lists every page in src/pages, and nothing else", () => {
+test("the sitemap lists every page, and nothing else", () => {
+  expect(paths).toEqual(expect.arrayContaining(Object.keys(pages)));
   expect(htmlFiles.toSorted()).toEqual([...paths.map(fileOf), "404.html"].toSorted());
 });
 
-test("every page has its own title and description", () => {
-  const info = Object.values(pages);
-  expect(new Set(info.map((page) => page.title)).size).toBe(info.length);
-  expect(new Set(info.map((page) => page.description)).size).toBe(info.length);
+test("every page has its own title and description", async () => {
+  const pagesHtml = await Promise.all(htmlFiles.map(read));
+  for (const selector of ['meta[property="og:title"]', 'meta[name="description"]']) {
+    const texts = pagesHtml.flatMap((html) => attributes(html, selector, "content"));
+    expect(texts).toHaveLength(htmlFiles.length);
+    expect(new Set(texts).size).toBe(texts.length);
+  }
 });
 
 test.each(paths)("%s tells search engines what it is", async (path) => {

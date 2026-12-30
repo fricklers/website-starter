@@ -492,6 +492,69 @@ test.concurrent(
 );
 
 test.concurrent(
+  "the blog example works when its guide is followed",
+  async () => {
+    const site = await copy("blog", false);
+    expect((await run(site, "bun", "install", "--frozen-lockfile")).code).toBe(0);
+    expect((await run(site, ...SETUP)).code).toBe(0);
+    const guide = await Bun.file(join(site, "docs/blog.md")).text();
+    const copyExample = guide.match(/^cp -R .+$/m)?.[0].split(" ") ?? [];
+    const menu = guide.match(/```ts\n(.+?)```/s)?.[1] ?? "";
+    const post = guide.match(/```md\n(.+?)```/s)?.[1] ?? "";
+    const posts = join(site, "src/content/blog");
+    expect((await run(site, ...copyExample)).code).toBe(0);
+    await edit(join(site, "src/site.ts"), '  "/contact": {', `${menu}  "/contact": {`);
+    expect(await next(site)).toContain("src/content/blog/first-post.md");
+    await cp(join(site, "public/share.png"), join(posts, "winter.jpg"));
+    await Bun.write(join(posts, "winter-hours.md"), post);
+    await Bun.write(
+      join(posts, "cake.md"),
+      `---\ntitle: "Tea & <cake>: now"\ndescription: Cake & tea.\ndate: 2026-12-03\nupdated: 2026-12-04\n---\n\n* Badly   formatted\n`,
+    );
+    for (const command of [
+      ["run", "format"],
+      ["run", "typecheck"],
+      ["run", "lint"],
+      ["run", "format:check"],
+      ["run", "build"],
+      ["test", "tests"],
+    ]) {
+      const result = await run(site, "bun", ...command);
+      expect(result.code, `${command.join(" ")}\n${result.text}`).toBe(0);
+    }
+    const built = (file: string) => Bun.file(join(site, "dist", file)).text();
+    const [list, page, feed, sitemap, llms] = await Promise.all(
+      ["blog.html", "blog/winter-hours.html", "rss.xml", "sitemap.xml", "llms.txt"].map(built),
+    );
+    expect(page).toContain('"@type":"BlogPosting"');
+    expect(page).toMatch(/<img[^>]+srcset="[^"]+\.webp /);
+    for (const text of [list, feed, sitemap, llms]) {
+      const [newer = -1, older = -1] = ["/blog/cake", "/blog/winter-hours"].map((path) =>
+        text?.indexOf(path),
+      );
+      expect(newer).toBeGreaterThan(-1);
+      expect(older).toBeGreaterThan(newer);
+    }
+    expect(feed).toContain("<title>Tea &amp; &lt;cake&gt;: now</title>");
+
+    await Bun.write(join(posts, "wrong.md"), "---\ntitle: No date\n---\n\nText.\n");
+    const wrong = await run(site, "bun", "run", "build");
+    expect(wrong.code).not.toBe(0);
+    expect(wrong.text).toContain("wrong");
+    expect(wrong.text).toContain("date");
+    for (const file of await readdir(posts)) await rm(join(posts, file));
+    for (const command of [
+      ["run", "build"],
+      ["test", "tests"],
+    ]) {
+      const result = await run(site, "bun", ...command);
+      expect(result.code, `without posts: ${command.join(" ")}\n${result.text}`).toBe(0);
+    }
+  },
+  LIMIT,
+);
+
+test.concurrent(
   "images are optimized, and the checks catch careless ones",
   async () => {
     const site = await copy("images");

@@ -38,6 +38,7 @@ This protects what is sent. The certificates that prove who the site is still us
 - Never ask for, print or commit a password, token or secret key. The person types it into a command that hides it.
 - Never add `unsafe-inline` or `unsafe-eval` for scripts, or an address with `*`.
 - Never put text from a visitor or another site in a page with `set:html`.
+- A CMS brings a login and a database. Read [what it takes](blog.md#look-after-it) before adding one.
 - Every form needs its check on the server. Start from the [example](contact-form.md).
 - Run a tool that is not installed with `bunx --minimum-release-age=604800`. Plain `bunx` ignores the 7 days.
 - When you find a weakness, stop and tell the person first.

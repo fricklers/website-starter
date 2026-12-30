@@ -2,6 +2,7 @@
 import font from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import headingFont from "@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2?url";
 import { hasAddress } from "@/lib/address";
+import { listedPages } from "@/lib/listed";
 import { pages, pageUrl, site, type PageInfo } from "@/site";
 import "@/styles/global.css";
 
@@ -12,7 +13,7 @@ interface Props {
 
 const { path, data } = Astro.props;
 const info: PageInfo | undefined = path
-  ? pages[path]
+  ? (await listedPages())[path]
   : { label: "", title: `Page not found | ${site.name}`, description: "This page does not exist." };
 if (!info) throw new Error(`Add ${path} to pages in src/site.ts`);
 
@@ -53,6 +54,7 @@ const json = data && JSON.stringify(data).replaceAll("<", "\\u003c");
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon.png" />
     {json && <script is:inline type="application/ld+json" set:html={json} />}
+    <slot name="head" />
   </head>
   <body class="flex min-h-svh flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:p-4">

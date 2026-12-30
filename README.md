@@ -76,7 +76,7 @@ bun run next
 - **Accessible.** Contrast, headings, labels and alt text are tested, towards WCAG 2.2 AA. Images become WebP.
 - **Private and secure.** No cookies, a strict security policy on every page, packages that are at least 7 days old, and [post-quantum encryption](docs/security.md#safe-against-quantum-computers).
 - **Easy to find.** The menu, titles, sitemap, `robots.txt`, `llms.txt` and sharing tags follow one file, `src/site.ts`.
-- **Ready to grow.** [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) with [Tailwind CSS](https://tailwindcss.com), and an [example contact form](docs/contact-form.md) with Cloudflare Turnstile to copy in.
+- **Ready to grow.** [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) with [Tailwind CSS](https://tailwindcss.com), and examples to copy in: a [blog](docs/blog.md) and a [contact form](docs/contact-form.md) with Cloudflare Turnstile to copy in.
 - **[Bun](https://bun.sh) for everything:** install, run, format, lint, type check and test.
 
 ## Defaults, and where to change them
@@ -110,7 +110,7 @@ bun run next
 
 ## Guides
 
-[GitHub](docs/github.md) · [Cloudflare and domains](docs/cloudflare.md) · [Search and AI](docs/search.md) · [Images and accessibility](docs/pages.md) · [Privacy, analytics and cookies](docs/privacy.md) · [Example: contact form](docs/contact-form.md) · [Security](docs/security.md) · [Components and look](docs/components.md) · [Keeping the guides true](docs/sources.md) · [Packages and starter updates](docs/packages.md)
+[GitHub](docs/github.md) · [Cloudflare and domains](docs/cloudflare.md) · [Search and AI](docs/search.md) · [Images and accessibility](docs/pages.md) · [Privacy, analytics and cookies](docs/privacy.md) · [Example: contact form](docs/contact-form.md) · [Example: blog](docs/blog.md) · [Security](docs/security.md) · [Components and look](docs/components.md) · [Keeping the guides true](docs/sources.md) · [Packages and starter updates](docs/packages.md)
 
 ## License
 

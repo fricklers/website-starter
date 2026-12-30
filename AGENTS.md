@@ -23,6 +23,7 @@ Before setup, ask whether they own a domain (a free address works too), and whet
 | Change a name, title or description                           | `src/site.ts`. The menu, sitemap, `llms.txt` and tests follow it                                                  |
 | Add an image or write a page                                  | `docs/pages.md`: images and accessibility                                                                         |
 | Add visitor numbers, a video, a map or anything with cookies  | `docs/privacy.md`, before writing code                                                                            |
+| Add a blog, or write, change or remove a post                 | `docs/blog.md`. Suggest posts in the site first: they are free and need no login                                  |
 | Add a contact form, or stop bots with Turnstile               | `docs/contact-form.md`: an example to copy in. Suggest the email address first                                    |
 | Anything with passwords, keys, headers or the security policy | `docs/security.md`                                                                                                |
 | Add a component, change the look                              | `docs/components.md`, `bun run component name`                                                                    |
