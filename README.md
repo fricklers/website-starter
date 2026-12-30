@@ -6,7 +6,13 @@ Make a fast, accessible and private website, and serve it for $0 on Cloudflare's
 
 ## Start with an agent
 
-Install [Claude Code](https://claude.com/claude-code) or another coding agent that can run commands, open it in an empty folder and paste this. Change the first line:
+Install [Claude Code](https://claude.com/claude-code) or another coding agent that can run commands, and give it this address:
+
+```text
+https://github.com/fricklers/website-starter
+```
+
+It asks what your website is for and does the rest with you. To say more from the start, paste this instead and change the first line:
 
 ```text
 I want a website for my bakery in Utrecht. I do not know how to code.
@@ -14,6 +20,18 @@ Copy https://github.com/fricklers/website-starter into this folder as my own sit
 Install what is missing, run "bun run next", do that step and repeat until the site is live.
 Ask me in plain words when you need a choice, a fact or a sign-in. Never invent facts about me.
 ```
+
+### If you are the agent
+
+Did a person give you this address? Then they want you to make them a website with this starter, not to describe this page. Do this:
+
+1. Ask what the website is for, unless they already said so. Wait for the answer.
+2. Check that you can run commands on their computer. If you cannot, say so, and that an agent such as Claude Code can.
+3. Work in an empty folder. If this one is not empty, make a new one next to their other work.
+4. Copy https://github.com/fricklers/website-starter into it as their own site, and read `AGENTS.md` there.
+5. Tell them which tools are missing, and install those once they agree.
+6. Run `bun run next`, do that step, and repeat until the site is live.
+7. Ask in plain words when you need a choice, a fact or a sign-in. Never invent facts about them, and never ask for a password in the chat.
 
 ## Start by yourself
 
