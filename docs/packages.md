@@ -19,7 +19,7 @@ Most harmful releases are found and removed within days.
 - `bun run audit` looks for known vulnerabilities.
 - A Dependabot security update can be younger than 7 days, and then `audit:age` fails. Read what changed, then wait or decide with the owner.
 
-`overrides` in `package.json` raises `css-what` and `domutils`, because `svgo`, which Astro installs, asks for versions with known vulnerabilities. Remove them once `bun run audit` passes without them.
+`overrides` in `package.json` raises `css-what` and `domutils`, because `svgo`, which Astro installs, asks for versions with known vulnerabilities. It raises `ws` for the same reason: Cloudflare's local tools pin an older one. Remove them once `bun run audit` passes without them.
 
 ## Take improvements from the starter
 
