@@ -152,12 +152,13 @@ export function steps(facts: Facts): Step[] {
     },
     {
       title: "Tell search engines",
-      who: "person",
+      who: "both",
       guide: "docs/search.md",
       status: facts.google
         ? {
             state: "ask",
-            question: "Was the sitemap submitted to Google, and the site added to Bing?",
+            question:
+              "Was the sitemap submitted to Google, and the site added to Bing? If not, do it together.",
           }
         : todo("Verify the site in Google Search Console, submit the sitemap and add it to Bing."),
     },
