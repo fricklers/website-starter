@@ -8,18 +8,18 @@ An opinionated [Astro](https://astro.build) starter that tells you, or your codi
 
 ## Start with an agent
 
-Install [Claude Code](https://claude.com/claude-code) or another coding agent that can run commands, and give it this address:
+Give this address to ChatGPT, Claude, Grok or any other agent that can run commands, not only chat:
 
 ```text
 https://github.com/fricklers/website-starter
 ```
 
-It asks what your website is for, makes it with you and puts it on Cloudflare for $0 a month. To say more from the start, paste this instead and change the first line:
+It asks what your website is for, makes it with you, puts it on Cloudflare for $0 a month and helps you get it on Google and Bing. To say more from the start, paste this instead and change the first line:
 
 ```text
 I want a website for my bakery in Utrecht. I do not know how to code.
 Copy https://github.com/fricklers/website-starter into this folder as my own site and read AGENTS.md.
-Install what is missing, run "bun run next", do that step and repeat until the site is live.
+Install what is missing, run "bun run next", do that step and repeat until the site is live and on Google and Bing.
 Ask me in plain words when you need a choice, a fact or a sign-in. Never invent facts about me.
 ```
 
@@ -28,12 +28,12 @@ Ask me in plain words when you need a choice, a fact or a sign-in. Never invent 
 Did a person give you this address? Then they want you to make them a website with this starter, not to describe this page. Do this:
 
 1. Ask what the website is for, unless they already said so. Wait for the answer.
-2. Check that you can run commands on their computer. If you cannot, say so, and that an agent such as Claude Code can.
+2. Check that you can run commands, on their computer or in the cloud. If you cannot, say so, and that they need a coding agent for this.
 3. Work in an empty folder. If this one is not empty, make a new one next to their other work.
 4. Copy https://github.com/fricklers/website-starter into it as their own site, and read `AGENTS.md` there.
 5. Tell them which tools are missing, and install those once they agree.
-6. Run `bun run next`, do that step, and repeat until the site is live on their own free Cloudflare account.
-7. Ask in plain words when you need a choice, a fact or a sign-in. Never invent facts about them, and never ask for a password in the chat.
+6. Run `bun run next`, do that step, and repeat until the site is live on their own free Cloudflare account and search engines know about it.
+7. Ask in plain words when you need a choice, a fact or a sign-in. If you already have access to an account they use, offer to do that step for them. Never invent facts about them, and never ask for a password in the chat.
 
 ## Start by yourself
 

@@ -4,8 +4,12 @@
 
 **Making or changing a site?** Run `bun run next`. It checks the state of the project and names the next step, who does it and the guide to read. Do that step, then run it again.
 
-- `[x]` is checked. `[ ]` still has to be done. `[?]` cannot be checked from here, so ask the person.
-- If a step is for a person (signing in, paying, changing nameservers), tell them exactly what to do and wait. If they want you to do it in the browser, follow "Help in the dashboard" in `docs/cloudflare.md`. Never ask for a password or a token in the chat.
+- `[x]` is checked. `[ ]` still has to be done. `[?]` cannot be checked from here, so check it where you have access, or ask the person.
+- A step for a person needs one of their accounts. Find the easiest way together:
+  1. You already have access, through a signed-in command, a connector or an API they set up for you: say what you will change, and do it once they agree.
+  2. You could have access: offer it, and let them choose. In the browser, follow "Help in the dashboard" in `docs/cloudflare.md`.
+  3. Otherwise, tell them exactly what to do, one thing at a time, and wait.
+- Typing passwords, paying and accepting terms are always for the person. Never ask for a password or a token in the chat, and never go looking for one.
 
 Most people here do not write code. Say what you need in plain words, one thing at a time, and do everything else yourself. Hosting is free: never suggest something paid without saying so and naming the free way.
 

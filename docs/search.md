@@ -14,16 +14,18 @@ The key in `indexNow` proves the site is yours. It is public by design.
 
 ## Do this once, when the site is online
 
-1. **Google, own domain (person):** open [Search Console](https://search.google.com/search-console), add a **Domain** property and add the `TXT` record it shows to the domain's DNS. Never remove that record. Then submit `sitemap.xml` under **Sitemaps**.
-   **Free `workers.dev` address (both):** add a **URL prefix** property instead and choose **HTML tag**. Put the part between the quotes after `content=` in `googleVerification` in `src/site.ts`, publish, then verify and submit `sitemap.xml`.
-2. **Bing (person):** open [Bing Webmaster Tools](https://www.bing.com/webmasters) and import the site from Search Console.
-3. **Your profiles (person):** link to the site from GitHub, social profiles and directories, and list those profiles in `sameAs` in `src/site.ts`. Links from real places help more than anything on this page.
+Agents: Search Console and Bing Webmaster Tools both have an API, and the `TXT` record may be yours to add with the access you have for the domain. If the person already gave you access to any of these, offer to do that part and check the result. If not, guide them. Do not make them set up an API for this: by hand it is a few steps, once.
+
+1. **Google, own domain:** open [Search Console](https://search.google.com/search-console), add a **Domain** property and add the `TXT` record it shows to the domain's DNS. Never remove that record. Then submit `sitemap.xml` under **Sitemaps**.
+   **Free `workers.dev` address:** add a **URL prefix** property instead and choose **HTML tag**. Put the part between the quotes after `content=` in `googleVerification` in `src/site.ts`, publish, then verify and submit `sitemap.xml`.
+2. **Bing:** open [Bing Webmaster Tools](https://www.bing.com/webmasters) and import the site from Search Console.
+3. **Your profiles:** link to the site from GitHub, social profiles and directories, and list those profiles in `sameAs` in `src/site.ts`. Links from real places help more than anything on this page.
 
 The sitemap is enough. Asking Google to index each page is only useful for one that is urgent.
 
 Give it days to weeks, then look at **Pages** in Search Console for anything that was left out and why.
 
-`bun run next` can only see the proof for Google. It asks about the rest.
+`bun run next` can only see the proof for Google. For the rest, look where you have access, or ask.
 
 ## Decide what AI may do
 
