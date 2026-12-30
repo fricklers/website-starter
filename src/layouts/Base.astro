@@ -1,0 +1,110 @@
+---
+import font from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import headingFont from "@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2?url";
+import { hasAddress } from "@/lib/address";
+import { pages, pageUrl, site, type PageInfo } from "@/site";
+import "@/styles/global.css";
+
+interface Props {
+  path?: string;
+  data?: object;
+}
+
+const { path, data } = Astro.props;
+const info: PageInfo | undefined = path
+  ? pages[path]
+  : { label: "", title: `Page not found | ${site.name}`, description: "This page does not exist." };
+if (!info) throw new Error(`Add ${path} to pages in src/site.ts`);
+
+const image = pageUrl("/share.png");
+const json = data && JSON.stringify(data).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{info.title}</title>
+    <meta name="description" content={info.description} />
+    {path && hasAddress(site.url) ? (
+      <>
+        <link rel="canonical" href={pageUrl(path)} />
+        <meta property="og:url" content={pageUrl(path)} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    {path === "/" && site.googleVerification && (
+      <meta name="google-site-verification" content={site.googleVerification} />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={info.title} />
+    <meta property="og:description" content={info.description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {[headingFont, font].map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    {json && <script is:inline type="application/ld+json" set:html={json} />}
+  </head>
+  <body class="flex min-h-svh flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:p-4">
+      Skip to content
+    </a>
+    <header class="bg-hero text-hero-foreground">
+      <div class="wide flex flex-wrap items-center justify-between gap-x-4 py-4 sm:py-6">
+        <a href="/" class="py-2 font-heading text-lg sm:text-xl">
+          {site.name}
+        </a>
+        <nav aria-label="Main" class="-mx-3 flex flex-wrap sm:-mx-4">
+          {Object.entries(pages)
+            .filter(([target, page]) => target !== "/" && !page.inFooter)
+            .map(([target, page]) => (
+              <a
+                href={target}
+                aria-current={target === path ? "page" : undefined}
+                class="flex h-11 items-center px-3 font-medium sm:px-4 sm:text-lg underline-offset-8 hover:underline aria-[current=page]:underline"
+              >
+                {page.label}
+              </a>
+            ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="grow">
+      <slot />
+    </main>
+    <footer class="bg-hero text-hero-foreground">
+      <div class="wide py-14 sm:py-20">
+        <p class="font-heading text-4xl leading-none text-balance text-hero-accent sm:text-7xl">
+          {site.name}
+        </p>
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 sm:mt-16">
+          <p>
+            © {new Date().getFullYear()} {site.name}
+          </p>
+          <nav aria-label="Footer" class="-mx-3 flex flex-wrap">
+            {Object.entries(pages)
+              .filter(([target]) => target !== "/")
+              .map(([target, page]) => (
+                <a
+                  href={target}
+                  aria-current={target === path ? "page" : undefined}
+                  class="flex h-11 items-center px-3 underline-offset-4 hover:underline"
+                >
+                  {page.label}
+                </a>
+              ))}
+          </nav>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

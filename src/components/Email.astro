@@ -1,0 +1,7 @@
+---
+import { site } from "@/site";
+
+const link = `<a href="mailto:${site.contact}">${site.contact}</a>`;
+---
+
+<Fragment set:html={`<!--email_off-->${link}<!--/email_off-->`} />

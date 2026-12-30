@@ -1,0 +1,79 @@
+---
+interface Props {
+  class?: string;
+  style?: string;
+}
+
+const wheels = [230, 745];
+const spokes = Array.from({ length: 9 }, (_, index) => index * 20);
+---
+
+<svg
+  viewBox="46 144 883 461"
+  class:list={["bike", Astro.props.class]}
+  style={Astro.props.style}
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {wheels.map((x) => (
+    <g class="wheel" style={`transform-origin:${x}px 430px`}>
+      <g data-part="wheel">
+        <g stroke="var(--bike-metal)" stroke-width="2.5">
+          {spokes.map((angle) => (
+            <path d={`M${x - 146} 430h292`} transform={`rotate(${angle} ${x} 430)`} />
+          ))}
+        </g>
+        <circle cx={x} cy="430" r="146" stroke="var(--bike-metal)" stroke-width="8" />
+        <circle cx={x} cy="430" r="13" fill="var(--bike-metal)" />
+      </g>
+      <g data-part="tire">
+        <circle cx={x} cy="430" r="157" stroke="var(--bike-leather)" stroke-width="14" />
+        <circle cx={x} cy="430" r="169" stroke="var(--bike-rubber)" stroke-width="12" />
+      </g>
+    </g>
+  ))}
+  <g data-part="frame">
+    <path d="M356 226 338 170" stroke="var(--bike-metal)" stroke-width="12"></path>
+    <path
+      d="M230 430 356 226 430 466ZM361 242 659 226M430 466 671 262"
+      stroke="var(--bike-frame)"
+      stroke-width="18"
+    ></path>
+    <path
+      d="M654 204 674 268C692 330 716 392 745 430"
+      stroke="var(--bike-frame)"
+      stroke-width="18"
+    ></path>
+    <path d="M649 188 654 204M649 188 704 176" stroke="var(--bike-metal)" stroke-width="12"></path>
+    <path d="M704 176h20c46 0 54 74 6 78h-32" stroke="var(--bike-leather)" stroke-width="15"></path>
+    <path
+      d="M278 160c26-14 62-6 84-4 20 2 38 2 42 8 4 8-12 12-34 12-30 0-40 14-66 12-24-2-40-20-26-28Z"
+      fill="var(--bike-leather)"
+    ></path>
+  </g>
+  <g data-part="brake" stroke="var(--bike-metal)">
+    <path d="M329 270C420 262 560 250 690 200" stroke-width="4"></path>
+    <path d="M284 263 340 299M724 256 664 276" stroke-width="16"></path>
+    <path d="M734 180C764 196 768 226 752 262" stroke-width="9"></path>
+    <path d="M268 288 300 299M712 286 742 284" stroke="var(--bike-rubber)" stroke-width="14"></path>
+  </g>
+  <g data-part="chain">
+    <path d="M230 408 430 418M230 452 430 514" stroke="var(--bike-metal)" stroke-width="7"></path>
+    <circle cx="230" cy="430" r="22" stroke="var(--bike-metal)" stroke-width="9"></circle>
+    <circle cx="430" cy="466" r="48" stroke="var(--bike-metal)" stroke-width="10"></circle>
+    <path d="M430 466 500 506" stroke="var(--bike-metal)" stroke-width="13"></path>
+    <path d="M478 508h48" stroke="var(--bike-rubber)" stroke-width="15"></path>
+    <circle cx="430" cy="466" r="12" fill="var(--bike-metal)"></circle>
+  </g>
+</svg>
+
+<style>
+  .bike {
+    --bike-frame: var(--hero-accent);
+    --bike-leather: oklch(0.74 0.11 65);
+    --bike-metal: oklch(0.95 0.01 160);
+    --bike-rubber: oklch(0.17 0.02 160);
+  }
+</style>

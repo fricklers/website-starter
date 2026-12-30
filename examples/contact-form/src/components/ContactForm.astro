@@ -1,0 +1,64 @@
+---
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { contactForm, site } from "@/site";
+
+const field =
+  "mt-2 w-full rounded-lg border border-foreground/50 bg-background px-3 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+---
+
+<form id="contact" class="space-y-5">
+  <div>
+    <label for="name" class="font-medium">
+      Your name
+    </label>
+    <input id="name" name="name" autocomplete="name" maxlength="100" required class={field} />
+  </div>
+  <div>
+    <label for="email" class="font-medium">
+      Your email address
+    </label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      maxlength="254"
+      required
+      class={field}
+    />
+  </div>
+  <div>
+    <label for="message" class="font-medium">
+      Your message
+    </label>
+    <textarea
+      id="message"
+      name="message"
+      rows="6"
+      maxlength="5000"
+      required
+      class={field}
+    ></textarea>
+  </div>
+  <div
+    class="cf-turnstile min-h-[65px]"
+    data-sitekey={contactForm.siteKey}
+    data-action="contact"
+    data-size="flexible"
+    data-language={site.language}
+  ></div>
+  <button type="submit" class={cn(buttonVariants(), "h-11 px-5 text-base")}>
+    Send message
+  </button>
+  <p id="contact-status" role="status"></p>
+</form>
+<noscript>
+  <p>This form needs JavaScript. Use the email address instead.</p>
+</noscript>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  import { start } from "@/lib/contact-form";
+  start();
+</script>

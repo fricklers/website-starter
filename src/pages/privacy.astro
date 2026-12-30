@@ -1,0 +1,24 @@
+---
+import Email from "@/components/Email.astro";
+import Text from "@/layouts/Text.astro";
+import { site } from "@/site";
+---
+
+<Text path="/privacy" title="Privacy">
+  <p>
+    This website sets no cookies, keeps no visitor statistics and loads nothing from advertising or
+    social media companies.
+  </p>
+  <h2 class="pt-6 font-heading text-2xl sm:text-3xl">What happens when you visit</h2>
+  <p>
+    Cloudflare delivers this website for us. To send you a page and stop attacks, it handles
+    technical data such as your IP address, your browser and the page you ask for. Its
+    <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>
+    says how long it keeps that.
+  </p>
+  <h2 class="pt-6 font-heading text-2xl sm:text-3xl">Questions</h2>
+  <p>
+    {site.name} is responsible for this website. To ask what we know about you, or to have it
+    removed, write to <Email />.
+  </p>
+</Text>
