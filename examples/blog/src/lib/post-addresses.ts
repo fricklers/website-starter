@@ -2,7 +2,9 @@ import { readdir } from "node:fs/promises";
 import { basename, dirname } from "node:path";
 import type { Loader } from "astro/loaders";
 
-export function uniqueAddresses(loader: Loader): Loader {
+const ERROR_PAGE = "404";
+
+export function checkAddresses(loader: Loader): Loader {
   return {
     ...loader,
     load: (context) => {
@@ -13,6 +15,11 @@ export function uniqueAddresses(loader: Loader): Loader {
           const { id, filePath } = entry;
           if (filePath) {
             const name = basename(filePath);
+            if (id === ERROR_PAGE) {
+              throw new Error(
+                `${name} would be at /blog/404, and Cloudflare would show it for every missing post. Rename it, for example to about-404.md.`,
+              );
+            }
             const stored = claimed.get(id) ?? context.store.get(id)?.filePath;
             claimed.set(id, name);
             const other = stored && basename(stored);
