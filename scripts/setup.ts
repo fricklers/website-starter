@@ -8,7 +8,7 @@ import { parseAddress, setValue, slug } from "./site-file";
 const STARTER_TESTS = ["starter/copy.test.ts", "starter/progress.test.ts"];
 const STARTER_TEXTS = {
   ".github/SECURITY.md": "0fd7cd9ce3a7435940d924e5f5b9685d6bfe447978b4ed59408e701e75aa2fd2",
-  "starter/README.md": "51de12d2d32fe33eafeafd7405c43c4464c752d3cfea3a153befffc895ea89e7",
+  "starter/README.md": "3f98e460cc7ad00637acbb29ee3b8ed52cc62b29f852a8b861a75f2544352b7b",
 };
 
 function stop(message: string): never {

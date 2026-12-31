@@ -1,10 +1,11 @@
-import { pages, pageUrl } from "../src/site";
+import { pageUrl } from "../src/site";
+import { builtFile, publishedPaths } from "./published";
 
 const ATTEMPTS = 12;
 const ANALYTICS = "static.cloudflareinsights.com";
 
 async function problem(path: string): Promise<string | undefined> {
-  const built = await Bun.file(`dist/${path === "/" ? "index" : path.slice(1)}.html`).text();
+  const built = await Bun.file(`dist/${builtFile(path)}`).text();
   try {
     const response = await fetch(pageUrl(path), {
       headers: { Accept: "text/html" },
@@ -35,5 +36,5 @@ async function check(path: string): Promise<boolean> {
   return false;
 }
 
-const results = await Promise.all(Object.keys(pages).map(check));
+const results = await Promise.all((await publishedPaths()).map(check));
 if (results.includes(false)) process.exit(1);

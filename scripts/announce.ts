@@ -1,7 +1,8 @@
-import { pages, pageUrl, site } from "../src/site";
+import { pageUrl, site } from "../src/site";
+import { publishedPaths } from "./published";
 
 if (!site.indexNow) throw new Error("indexNow in src/site.ts is empty. Run bun run setup.");
-const urlList = Object.keys(pages).map(pageUrl);
+const urlList = (await publishedPaths()).map(pageUrl);
 
 const response = await fetch("https://api.indexnow.org/indexnow", {
   method: "POST",

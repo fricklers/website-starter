@@ -16,6 +16,8 @@ Agents: do what you can with `bunx cf` and `gh`. For steps that need the dashboa
 | An address like `my-site.name.workers.dev` | Free. Cloudflare means it for personal and hobby sites                                                                        |
 | HTTPS, protection against attacks          | Free                                                                                                                          |
 | A [form](contact-form.md), if you add one  | Free, up to 100,000 requests a day                                                                                            |
+| A [blog](blog.md) in the site              | Free                                                                                                                          |
+| A blog in EmDash, a CMS                    | Count on $5 a month. Most sites do not need it                                                                                |
 | Your own domain                            | A yearly fee, wherever you buy it. The only thing you may want to pay for                                                     |
 
 The free plan takes up to 20,000 files of at most 25 MiB each.

@@ -72,6 +72,27 @@ async function next(cwd: string, extra: Record<string, string> = {}): Promise<st
   return text;
 }
 
+async function expectLive(site: string, address: string): Promise<void> {
+  const requested: string[] = [];
+  using server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: (request) => {
+      const { pathname } = new URL(request.url);
+      requested.push(pathname);
+      const page = pathname === "/" ? "/index" : decodeURIComponent(pathname);
+      return new Response(Bun.file(join(site, `dist${page}.html`)));
+    },
+  });
+  const settings = join(site, "src/site.ts");
+  const original = await Bun.file(settings).text();
+  await edit(settings, "https://joe.invalid", server.url.origin);
+  const live = await run(site, "bun", "scripts/check-live.ts");
+  await Bun.write(settings, original);
+  expect(live.code, live.text).toBe(0);
+  expect(requested).toContain(address);
+}
+
 async function sendInBrowser(dist: string): Promise<void> {
   const page = (await Bun.file(join(dist, "contact.html")).text())
     .replace(/<script src="https:\/\/challenges.+?<\/script>/, "")
@@ -487,6 +508,105 @@ test.concurrent(
     const plan = await run(site, "node_modules/.bin/cf", "deploy", "--prebuilt", "--dry-run");
     expect(plan.code, plan.text).toBe(0);
     expect(plan.text).toContain("website@mysite.com");
+  },
+  LIMIT,
+);
+
+test.concurrent(
+  "the blog example works when its guide is followed",
+  async () => {
+    const site = await copy("blog", false);
+    expect((await run(site, "bun", "install", "--frozen-lockfile")).code).toBe(0);
+    expect((await run(site, ...SETUP)).code).toBe(0);
+    const guide = await Bun.file(join(site, "docs/blog.md")).text();
+    const copyExample = guide.match(/^cp -R .+$/m)?.[0].split(" ") ?? [];
+    const menu = guide.match(/```ts\n(.+?)```/s)?.[1] ?? "";
+    const post = guide.match(/```md\n(.+?)```/s)?.[1] ?? "";
+    const posts = join(site, "src/content/blog");
+    expect((await run(site, ...copyExample)).code).toBe(0);
+    await edit(join(site, "src/site.ts"), '  "/contact": {', `${menu}  "/contact": {`);
+    expect(await next(site)).toContain("src/content/blog/first-post.md");
+    await cp(join(site, "public/share.png"), join(posts, "winter.jpg"));
+    await Bun.write(join(posts, "winter-hours.md"), post);
+    await Bun.write(
+      join(posts, "cake.md"),
+      `---\ntitle: "Tea & <cake>: now"\ndescription: Cake & tea.\ndate: 2026-12-03\nupdated: 2026-12-04\n---\n\n* Badly   formatted\n`,
+    );
+    await Bun.write(
+      join(posts, "Café 東京.md"),
+      "---\ntitle: Coffee\ndescription: Where to drink it.\ndate: 2026-11-30\n---\n\n[Here](/blog/caf%C3%A9-東京) and [here](/blog/café-東京).\n",
+    );
+    for (const command of [
+      ["run", "format"],
+      ["run", "typecheck"],
+      ["run", "lint"],
+      ["run", "format:check"],
+      ["run", "build"],
+      ["test", "tests"],
+    ]) {
+      const result = await run(site, "bun", ...command);
+      expect(result.code, `${command.join(" ")}\n${result.text}`).toBe(0);
+    }
+    const built = (file: string) => Bun.file(join(site, "dist", file)).text();
+    const [list, page, feed, sitemap, llms] = await Promise.all(
+      ["blog.html", "blog/winter-hours.html", "rss.xml", "sitemap.xml", "llms.txt"].map(built),
+    );
+    expect(page).toContain('"@type":"BlogPosting"');
+    expect(page).toMatch(/<img[^>]+srcset="[^"]+\.webp /);
+    for (const text of [list, feed, sitemap, llms]) {
+      const [newer = -1, older = -1] = ["/blog/cake", "/blog/winter-hours"].map((path) =>
+        text?.indexOf(path),
+      );
+      expect(newer).toBeGreaterThan(-1);
+      expect(older).toBeGreaterThan(newer);
+    }
+    expect(feed).toContain("<title>Tea &amp; &lt;cake&gt;: now</title>");
+
+    expect(sitemap).toContain("/blog/caf%C3%A9-%E6%9D%B1%E4%BA%AC</loc>");
+    await expectLive(site, "/blog/caf%C3%A9-%E6%9D%B1%E4%BA%AC");
+
+    const twin = join(posts, "Winter Hours.md");
+    await Bun.write(twin, post.replace("title: Winter hours", "title: Twin"));
+    for (const cache of ["with", "without"]) {
+      if (cache === "without") await rm(join(site, "node_modules/.astro"), { recursive: true });
+      const collision = await run(site, "bun", "run", "build");
+      expect(collision.code, `${cache} a cache\n${collision.text}`).not.toBe(0);
+      expect(collision.text).toContain(
+        "Winter Hours.md and winter-hours.md would both be at /blog/winter-hours",
+      );
+    }
+    await rm(join(posts, "winter-hours.md"));
+    const renamed = await run(site, "bun", "run", "build");
+    expect(renamed.code, renamed.text).toBe(0);
+    expect(await built("blog/winter-hours.html")).toContain("Twin");
+
+    for (const [name, id] of [
+      ["404.md", "404"],
+      ["404!.md", "404"],
+      ["index.md", "index"],
+      ["Index!.md", "index"],
+    ] as const) {
+      await Bun.write(join(posts, name), post.replace("title: Winter hours", "title: Lost"));
+      const reserved = await run(site, "bun", "run", "build");
+      expect(reserved.code, `${name}\n${reserved.text}`).not.toBe(0);
+      expect(reserved.text).toContain(`${name} would be at /blog/${id}, and`);
+      expect(reserved.text).toContain("Rename it");
+      await rm(join(posts, name));
+    }
+
+    await Bun.write(join(posts, "wrong.md"), "---\ntitle: No date\n---\n\nText.\n");
+    const wrong = await run(site, "bun", "run", "build");
+    expect(wrong.code).not.toBe(0);
+    expect(wrong.text).toContain("wrong");
+    expect(wrong.text).toContain("date");
+    for (const file of await readdir(posts)) await rm(join(posts, file));
+    for (const command of [
+      ["run", "build"],
+      ["test", "tests"],
+    ]) {
+      const result = await run(site, "bun", ...command);
+      expect(result.code, `without posts: ${command.join(" ")}\n${result.text}`).toBe(0);
+    }
   },
   LIMIT,
 );
