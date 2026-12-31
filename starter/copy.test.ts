@@ -72,6 +72,27 @@ async function next(cwd: string, extra: Record<string, string> = {}): Promise<st
   return text;
 }
 
+async function expectLive(site: string, address: string): Promise<void> {
+  const requested: string[] = [];
+  using server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: (request) => {
+      const { pathname } = new URL(request.url);
+      requested.push(pathname);
+      const page = pathname === "/" ? "/index" : decodeURIComponent(pathname);
+      return new Response(Bun.file(join(site, `dist${page}.html`)));
+    },
+  });
+  const settings = join(site, "src/site.ts");
+  const original = await Bun.file(settings).text();
+  await edit(settings, "https://joe.invalid", server.url.origin);
+  const live = await run(site, "bun", "scripts/check-live.ts");
+  await Bun.write(settings, original);
+  expect(live.code, live.text).toBe(0);
+  expect(requested).toContain(address);
+}
+
 async function sendInBrowser(dist: string): Promise<void> {
   const page = (await Bun.file(join(dist, "contact.html")).text())
     .replace(/<script src="https:\/\/challenges.+?<\/script>/, "")
@@ -511,6 +532,10 @@ test.concurrent(
       join(posts, "cake.md"),
       `---\ntitle: "Tea & <cake>: now"\ndescription: Cake & tea.\ndate: 2026-12-03\nupdated: 2026-12-04\n---\n\n* Badly   formatted\n`,
     );
+    await Bun.write(
+      join(posts, "Café 東京.md"),
+      "---\ntitle: Coffee\ndescription: Where to drink it.\ndate: 2026-11-30\n---\n\n[Here](/blog/caf%C3%A9-東京) and [here](/blog/café-東京).\n",
+    );
     for (const command of [
       ["run", "format"],
       ["run", "typecheck"],
@@ -536,6 +561,24 @@ test.concurrent(
       expect(older).toBeGreaterThan(newer);
     }
     expect(feed).toContain("<title>Tea &amp; &lt;cake&gt;: now</title>");
+
+    expect(sitemap).toContain("/blog/caf%C3%A9-%E6%9D%B1%E4%BA%AC</loc>");
+    await expectLive(site, "/blog/caf%C3%A9-%E6%9D%B1%E4%BA%AC");
+
+    const twin = join(posts, "Winter Hours.md");
+    await Bun.write(twin, post.replace("title: Winter hours", "title: Twin"));
+    for (const cache of ["with", "without"]) {
+      if (cache === "without") await rm(join(site, "node_modules/.astro"), { recursive: true });
+      const collision = await run(site, "bun", "run", "build");
+      expect(collision.code, `${cache} a cache\n${collision.text}`).not.toBe(0);
+      expect(collision.text).toContain(
+        "Winter Hours.md and winter-hours.md would both be at /blog/winter-hours",
+      );
+    }
+    await rm(join(posts, "winter-hours.md"));
+    const renamed = await run(site, "bun", "run", "build");
+    expect(renamed.code, renamed.text).toBe(0);
+    expect(await built("blog/winter-hours.html")).toContain("Twin");
 
     await Bun.write(join(posts, "wrong.md"), "---\ntitle: No date\n---\n\nText.\n");
     const wrong = await run(site, "bun", "run", "build");

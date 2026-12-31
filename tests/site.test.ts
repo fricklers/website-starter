@@ -1,18 +1,14 @@
 import { expect, test } from "bun:test";
 import { hasAddress } from "../src/lib/address";
-import { publishedPaths } from "../scripts/published";
+import { builtFile, publishedPaths } from "../scripts/published";
 import { allowedElsewhere, pages, pageUrl, site } from "../src/site";
 import { attributes, files, htmlFiles, read } from "./built";
 
 const paths = await publishedPaths();
 
-function fileOf(path: string): string {
-  return path === "/" ? "index.html" : `${path.slice(1)}.html`;
-}
-
 test("the sitemap lists every page, and nothing else", () => {
   expect(paths).toEqual(expect.arrayContaining(Object.keys(pages)));
-  expect(htmlFiles.toSorted()).toEqual([...paths.map(fileOf), "404.html"].toSorted());
+  expect(htmlFiles.toSorted()).toEqual([...paths.map(builtFile), "404.html"].toSorted());
 });
 
 test("every page has its own title and description", async () => {
@@ -25,7 +21,7 @@ test("every page has its own title and description", async () => {
 });
 
 test.each(paths)("%s tells search engines what it is", async (path) => {
-  const html = await read(fileOf(path));
+  const html = await read(builtFile(path));
   const ready = hasAddress(site.url);
   const address = ready ? [pageUrl(path)] : [];
   expect(attributes(html, 'link[rel="canonical"]', "href")).toEqual(address);
@@ -64,7 +60,7 @@ test.each(htmlFiles)("%s links only to pages and files that exist", async (file)
   const targets = attributes(await read(file), 'a[href^="/"]', "href");
   expect(targets.length).toBeGreaterThan(0);
   for (const target of targets) {
-    const path = target.replace(/[?#].*$/, "");
+    const path = decodeURIComponent(target.replace(/[?#].*$/, ""));
     expect([...paths, ...files.map((name) => `/${name}`)]).toContain(path);
   }
 });

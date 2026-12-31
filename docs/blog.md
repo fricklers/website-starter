@@ -46,7 +46,7 @@ Replace `src/content/blog/first-post.md` with a real post, and run `bun run veri
 
 ## Write a post
 
-Make a file in `src/content/blog`. Its name becomes the address: `winter-hours.md` is at `/blog/winter-hours`.
+Make a file in `src/content/blog`. Its name becomes the address: `winter-hours.md` is at `/blog/winter-hours`. Accents work too. Would two files get the same address, such as `Winter Hours.md` and `winter-hours.md`? Then the build stops and names both.
 
 ```md
 ---

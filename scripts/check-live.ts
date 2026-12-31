@@ -1,11 +1,11 @@
 import { pageUrl } from "../src/site";
-import { publishedPaths } from "./published";
+import { builtFile, publishedPaths } from "./published";
 
 const ATTEMPTS = 12;
 const ANALYTICS = "static.cloudflareinsights.com";
 
 async function problem(path: string): Promise<string | undefined> {
-  const built = await Bun.file(`dist/${path === "/" ? "index" : path.slice(1)}.html`).text();
+  const built = await Bun.file(`dist/${builtFile(path)}`).text();
   try {
     const response = await fetch(pageUrl(path), {
       headers: { Accept: "text/html" },
