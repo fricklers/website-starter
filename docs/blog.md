@@ -46,7 +46,7 @@ Replace `src/content/blog/first-post.md` with a real post, and run `bun run veri
 
 ## Write a post
 
-Make a file in `src/content/blog`. Its name becomes the address: `winter-hours.md` is at `/blog/winter-hours`. Accents work too. Would two files get the same address, such as `Winter Hours.md` and `winter-hours.md`? Then the build stops and names both. It also stops at `404.md`: Cloudflare would show that post for every missing address under `/blog/`.
+Make a file in `src/content/blog`. Its name becomes the address: `winter-hours.md` is at `/blog/winter-hours`. Accents work too. Would two files get the same address, such as `Winter Hours.md` and `winter-hours.md`? Then the build stops and names both. It also stops at `404.md` and `index.md`: Cloudflare would show the first for every missing address under `/blog/`, and the second at `/blog/` instead of the list.
 
 ```md
 ---

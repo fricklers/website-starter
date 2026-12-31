@@ -2,7 +2,10 @@ import { readdir } from "node:fs/promises";
 import { basename, dirname } from "node:path";
 import type { Loader } from "astro/loaders";
 
-const ERROR_PAGE = "404";
+const RESERVED = new Map([
+  ["404", "for every missing post"],
+  ["index", "at /blog/ instead of the list of posts"],
+]);
 
 export function checkAddresses(loader: Loader): Loader {
   return {
@@ -15,9 +18,10 @@ export function checkAddresses(loader: Loader): Loader {
           const { id, filePath } = entry;
           if (filePath) {
             const name = basename(filePath);
-            if (id === ERROR_PAGE) {
+            const shown = RESERVED.get(id);
+            if (shown) {
               throw new Error(
-                `${name} would be at /blog/404, and Cloudflare would show it for every missing post. Rename it, for example to about-404.md.`,
+                `${name} would be at /blog/${id}, and Cloudflare would show it ${shown}. Rename it, for example to about-${id}.md.`,
               );
             }
             const stored = claimed.get(id) ?? context.store.get(id)?.filePath;

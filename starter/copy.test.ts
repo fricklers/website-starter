@@ -580,11 +580,16 @@ test.concurrent(
     expect(renamed.code, renamed.text).toBe(0);
     expect(await built("blog/winter-hours.html")).toContain("Twin");
 
-    for (const name of ["404.md", "404!.md"]) {
+    for (const [name, id] of [
+      ["404.md", "404"],
+      ["404!.md", "404"],
+      ["index.md", "index"],
+      ["Index!.md", "index"],
+    ] as const) {
       await Bun.write(join(posts, name), post.replace("title: Winter hours", "title: Lost"));
       const reserved = await run(site, "bun", "run", "build");
       expect(reserved.code, `${name}\n${reserved.text}`).not.toBe(0);
-      expect(reserved.text).toContain(`${name} would be at /blog/404`);
+      expect(reserved.text).toContain(`${name} would be at /blog/${id}, and`);
       expect(reserved.text).toContain("Rename it");
       await rm(join(posts, name));
     }
